@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Nouvelle commande</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blueprint-900:#0b2e4f;
+    --blueprint-800:#123b63;
+    --blueprint-line:#6fb7d9;
+    --blueprint-line-soft:rgba(111,183,217,0.35);
+    --paper:#f4f7f9;
+    --ink:#eaf3f8;
+    --redline:#d6473c;
+    --grid: 28px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      linear-gradient(var(--blueprint-line-soft) 1px, transparent 1px) 0 0/var(--grid) var(--grid),
+      linear-gradient(90deg, var(--blueprint-line-soft) 1px, transparent 1px) 0 0/var(--grid) var(--grid),
+      var(--blueprint-900);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    padding:48px 24px;
+  }
+  .sheet{
+    max-width:640px;
+    margin:0 auto;
+    border:1px solid var(--blueprint-line);
+    background:rgba(11,46,79,0.55);
+    backdrop-filter: blur(2px);
+    position:relative;
+  }
+  .sheet::before, .sheet::after,
+  .corner-tl, .corner-br{
+    content:"";
+    position:absolute;
+    width:14px; height:14px;
+    border:1.5px solid var(--blueprint-line);
+  }
+  .corner-tl{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+  .corner-br{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+  .content{ padding:36px 36px 0; }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:22px;
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+    text-transform:uppercase;
+  }
+  .sub{
+    font-size:12px;
+    color:var(--blueprint-line);
+    letter-spacing:0.08em;
+    margin-bottom:28px;
+    text-transform:uppercase;
+  }
+  label{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--blueprint-line);
+    margin:18px 0 6px;
+  }
+  input, textarea{
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--blueprint-line);
+    color:var(--ink);
+    padding:10px 12px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+  }
+  input:focus, textarea:focus{
+    outline:2px solid var(--redline);
+    outline-offset:1px;
+  }
+  input[type="file"]{ padding:8px 0; border:none; background:none; }
+  textarea{ resize:vertical; min-height:60px; }
+  button{
+    margin:28px 0 0;
+    width:100%;
+    padding:14px;
+    background:var(--redline);
+    color:#fff;
+    border:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  button:hover{ background:#c13b31; }
+  button:disabled{ background:#5a5a5a; cursor:not-allowed; }
+  .titleblock{
+    margin-top:32px;
+    border-top:1px solid var(--blueprint-line);
+    padding:14px 36px;
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--blueprint-line);
+  }
+  .result{
+    display:none;
+    margin:24px 36px 0;
+    padding:16px;
+    border:1px dashed var(--blueprint-line);
+    font-size:13px;
+    word-break:break-all;
+  }
+  .result a{ color:#8fe3ff; }
+  .result .label{ color:var(--blueprint-line); font-size:10px; letter-spacing:0.08em; text-transform:uppercase; display:block; margin-bottom:6px;}
+  .copy-btn{
+    margin-top:10px;
+    width:auto;
+    padding:8px 14px;
+    font-size:11px;
+  }
+  .error{ color:var(--redline); font-size:12px; margin-top:12px; display:none; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="corner-tl"></div><div class="corner-br"></div>
+    <div class="content">
+      <h1>Nouvelle commande</h1>
+      <div class="sub">Dépôt du plan &amp; génération du lien de paiement</div>
+
+      <form id="orderForm">
+        <label for="clientName">Client</label>
+        <input type="text" id="clientName" name="clientName" placeholder="Nom du client" required>
+
+        <label for="clientEmail">Email du client (optionnel)</label>
+        <input type="email" id="clientEmail" name="clientEmail" placeholder="client@exemple.fr">
+
+        <label for="description">Description du plan</label>
+        <textarea id="description" name="description" placeholder="Ex : Plan 3D villa — solde final"></textarea>
+
+        <label for="price">Solde à régler (€)</label>
+        <input type="number" id="price" name="price" min="1" step="0.01" placeholder="450.00" required>
+
+        <label for="plan">Fichier du plan</label>
+        <input type="file" id="plan" name="plan" required>
+
+        <button type="submit" id="submitBtn">Générer le lien de paiement</button>
+        <div class="error" id="errorMsg"></div>
+      </form>
+
+      <div class="result" id="result">
+        <span class="label">Lien à envoyer au client</span>
+        <a id="paymentLink" href="#" target="_blank"></a>
+        <br>
+        <button class="copy-btn" id="copyBtn">Copier le lien</button>
+      </div>
+    </div>
+    <div class="titleblock">
+      <span>Doc. ADMIN-01</span>
+      <span>Échelle N/A</span>
+    </div>
+  </div>
+
+<script>
+const form = document.getElementById('orderForm');
+const result = document.getElementById('result');
+const paymentLink = document.getElementById('paymentLink');
+const errorMsg = document.getElementById('errorMsg');
+const submitBtn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorMsg.style.display = 'none';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Envoi en cours…';
+
+  const formData = new FormData(form);
+  try {
+    const res = await fetch('/admin/create-order', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur inconnue');
+
+    paymentLink.href = data.paymentLink;
+    paymentLink.textContent = data.paymentLink;
+    result.style.display = 'block';
+    form.reset();
+  } catch (err) {
+    errorMsg.textContent = err.message;
+    errorMsg.style.display = 'block';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Générer le lien de paiement';
+  }
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(paymentLink.href);
+  const btn = document.getElementById('copyBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Copié !';
+  setTimeout(() => btn.textContent = original, 1500);
+});
+</script>
+</body>
+</html>

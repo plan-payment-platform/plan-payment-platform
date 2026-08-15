@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paiement confirmé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blueprint-900:#0b2e4f;
+    --blueprint-line:#6fb7d9;
+    --blueprint-line-soft:rgba(111,183,217,0.35);
+    --ink:#eaf3f8;
+    --go:#4fd189;
+    --grid: 28px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      linear-gradient(var(--blueprint-line-soft) 1px, transparent 1px) 0 0/var(--grid) var(--grid),
+      linear-gradient(90deg, var(--blueprint-line-soft) 1px, transparent 1px) 0 0/var(--grid) var(--grid),
+      var(--blueprint-900);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    padding:24px;
+  }
+  .sheet{
+    width:100%;
+    max-width:460px;
+    border:1px solid var(--blueprint-line);
+    background:rgba(11,46,79,0.55);
+    position:relative;
+    padding:36px;
+    text-align:center;
+  }
+  .corner-tl, .corner-br{
+    content:"";
+    position:absolute;
+    width:14px; height:14px;
+    border:1.5px solid var(--blueprint-line);
+  }
+  .corner-tl{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+  .corner-br{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--blueprint-line);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:20px;
+    margin:0 0 20px;
+  }
+  .spinner{
+    width:28px; height:28px;
+    border:3px solid var(--blueprint-line-soft);
+    border-top-color:var(--blueprint-line);
+    border-radius:50%;
+    margin:20px auto;
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  a.download{
+    display:none;
+    margin-top:20px;
+    padding:16px;
+    background:var(--go);
+    color:#0b2e4f;
+    text-decoration:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  .status{ font-size:13px; color:#c7dbe6; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="corner-tl"></div><div class="corner-br"></div>
+    <div class="eyebrow">Paiement</div>
+    <h1 id="statusTitle">Confirmation en cours…</h1>
+    <div class="spinner" id="spinner"></div>
+    <div class="status" id="statusText">Le paiement est en cours de vérification, cela prend quelques secondes.</div>
+    <a class="download" id="downloadLink" href="#">Télécharger le plan</a>
+  </div>
+
+<script>
+const orderId = window.location.pathname.split('/').pop();
+
+async function checkPaid() {
+  const res = await fetch(`/api/order/${orderId}`);
+  if (!res.ok) return;
+  const order = await res.json();
+  if (order.paid) {
+    document.getElementById('statusTitle').textContent = 'Paiement confirmé';
+    document.getElementById('statusText').textContent = 'Le fichier est débloqué.';
+    document.getElementById('spinner').style.display = 'none';
+    const link = document.getElementById('downloadLink');
+    link.href = `/download/${orderId}`;
+    link.style.display = 'block';
+  } else {
+    setTimeout(checkPaid, 2000);
+  }
+}
+checkPaid();
+</script>
+</body>
+</html>

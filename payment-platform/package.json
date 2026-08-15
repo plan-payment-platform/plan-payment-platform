@@ -1,0 +1,16 @@
+{
+  "name": "plan-payment-platform",
+  "version": "1.0.0",
+  "description": "Plateforme de déblocage automatique de plans 2D/3D après paiement",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "stripe": "^16.2.0",
+    "multer": "^1.4.5-lts.1",
+    "dotenv": "^16.4.5",
+    "uuid": "^9.0.1"
+  }
+}
